@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divya Palgudi — Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;overflow-x:hidden;font-family:'DM Sans',sans-serif}
+body{background:#e8e4de;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:#3d1a2e;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s}
+#cur-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(61,26,46,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .08s linear}
+
+/* ── INTRO SCREEN ── */
+#intro{
+  position:fixed;inset:0;background:#e8e4de;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 1s ease
+}
+#intro.fade{opacity:0;pointer-events:none}
+
+.intro-3d-wrap{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+#intro-canvas{width:100%;height:100%;display:block}
+
+.intro-center{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+  margin-top:60px
+}
+.start-landmarks{
+  width:260px;height:70px;display:block;margin-bottom:6px
+}
+.start-btn{
+  background:#6b3050;color:#e8d0d8;border:none;
+  padding:.8rem 3.5rem;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;
+  font-family:'DM Sans',sans-serif;cursor:pointer;position:relative;overflow:hidden;
+  transition:background .3s
+}
+.start-btn:hover{background:#8a3a60}
+.start-hint{font-size:.6rem;color:#999;letter-spacing:.12em;margin-top:.6rem;text-align:center;line-height:1.6}
+
+.intro-logos{
+  position:absolute;bottom:2.5rem;
+  display:flex;gap:2.5rem;align-items:center
+}
+.intro-logos span{font-size:.55rem;letter-spacing:.15em;color:#bbb;text-transform:uppercase}
+.logo-circle{width:36px;height:36px;border-radius:50%;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:.45rem;color:#bbb}
+
+/* ── MAIN SCENE ── */
+#main{display:none;position:relative}
+#three-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;display:block}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;top:0;right:0;z-index:200;
+  padding:1.4rem 1.8rem;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem
+}
+.nav-hamburger{cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.nav-hamburger span{display:block;width:22px;height:1.5px;background:#e8d0c0}
+.nav-sound-label{
+  font-size:.5rem;letter-spacing:.18em;color:rgba(232,208,192,0.7);
+  text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg)
+}
+
+/* Progress */
+#prog-bar{position:fixed;left:0;top:0;width:2px;height:0%;background:linear-gradient(#c89060,#8a3a60);z-index:200;transition:height .05s}
+
+/* ── SCROLL CONTAINER ── */
+#scroller{position:relative;z-index:10;pointer-events:none}
+.scroll-section{height:100vh;width:100%}
+
+/* ── HUD ── */
+#hud{position:fixed;inset:0;z-index:100;pointer-events:none}
+
+/* HERO */
+#ov-hero{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);
+  text-align:center;opacity:0;transition:opacity .6s
+}
+.hero-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5.5vw,4.2rem);font-weight:300;
+  color:#f0e8e0;letter-spacing:.15em;line-height:1
+}
+.hero-sub{
+  font-size:.65rem;letter-spacing:.28em;color:rgba(240,224,210,0.6);
+  text-transform:uppercase;margin-top:.5rem;font-style:italic
+}
+.scroll-cue{
+  margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:.5rem
+}
+.scroll-cue span{font-size:.55rem;letter-spacing:.3em;color:rgba(232,208,192,0.6);text-transform:uppercase}
+.scroll-cue-line{width:1px;height:48px;background:linear-gradient(#c89060,transparent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* WELCOME */
+#ov-welcome{
+  position:absolute;top:28%;left:8%;opacity:0;transition:opacity .6s
+}
+#ov-welcome h2{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,5rem);
+  font-weight:300;color:#f0e8e0;line-height:1
+}
+#ov-welcome h2 .to{font-size:60%;color:rgba(240,224,210,0.6);display:block;padding-left:2rem}
+#ov-welcome h2 .my-world{font-style:italic}
+
+/* ABOUT PANEL — image 5 style: semi-transparent dark card, "Hi!" heading */
+#ov-about{
+  position:absolute;top:10%;left:4%;
+  width:min(400px,44%);
+  background:rgba(15,5,8,0.72);
+  border:1px solid rgba(232,196,168,0.18);
+  padding:1.8rem 2rem;
+  opacity:0;transition:opacity .6s;
+  backdrop-filter:blur(6px)
+}
+.ab-header{
+  display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem
+}
+.ab-bar{height:8px;border-radius:2px;background:rgba(232,196,168,0.25)}
+.ab-bar.w1{width:32px}.ab-bar.w2{width:18px}.ab-bar.w3{width:22px}
+.ab-bar.w4{width:10px}.ab-bar.filled{background:#c89060}
+.ab-hi{
+  font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;
+  color:#f0e8e0;letter-spacing:.05em;margin-bottom:1rem
+}
+.ab-text{font-size:.72rem;line-height:1.85;color:rgba(232,208,192,0.78)}
+.ab-text p+p{margin-top:.7rem}
+.ab-more{font-size:.58rem;letter-spacing:.2em;color:rgba(200,144,96,0.65);text-transform:uppercase;margin-top:1.2rem}
+
+/* SKILL ZONE — image 6 */
+#ov-entering{
+  position:absolute;top:14%;left:50%;transform:translateX(-50%);
+  text-align:center;opacity:0;transition:opacity .6s
+}
+.entering-label{font-size:.6rem;letter-spacing:.3em;color:rgba(232,208,192,0.6);text-transform:uppercase;margin-bottom:.3rem}
+.entering-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,3.2rem);
+  font-weight:300;color:#f0e8e0;line-height:1.1
+}
+
+/* SKILLS LIST — image 7 */
+#ov-skills{
+  position:absolute;top:50%;right:6%;transform:translateY(-50%);
+  opacity:0;transition:opacity .6s
+}
+#ov-skills ul{list-style:none}
+#ov-skills li{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.1rem,2.2vw,1.8rem);
+  color:rgba(240,232,220,0.85);font-weight:300;
+  line-height:1.65;letter-spacing:.04em;cursor:default;
+  transition:color .3s
+}
+#ov-skills li:hover{color:#c89060}
+
+/* WORK */
+#ov-work-title{
+  position:absolute;top:10%;left:50%;transform:translateX(-50%);
+  text-align:center;opacity:0;transition:opacity .6s
+}
+.work-lbl{font-size:.58rem;letter-spacing:.32em;color:#c89060;text-transform:uppercase;margin-bottom:.6rem}
+.work-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4rem);
+  color:#f0e8e0;font-weight:300
+}
+#ov-work-cards{
+  position:absolute;bottom:8%;left:50%;transform:translateX(-50%);
+  display:flex;gap:.8rem;opacity:0;transition:opacity .6s;
+  width:min(720px,92%)
+}
+.wcard{
+  flex:1;background:rgba(10,4,6,0.72);
+  border:1px solid rgba(232,196,168,0.18);
+  padding:1.2rem 1.4rem;backdrop-filter:blur(4px)
+}
+.wcard-period{font-size:.56rem;letter-spacing:.18em;color:#c89060;text-transform:uppercase;margin-bottom:.4rem}
+.wcard-role{
+  font-family:'Cormorant Garamond',serif;font-size:1.05rem;
+  color:#f0e8e0;font-weight:300;margin-bottom:.25rem
+}
+.wcard-co{font-size:.6rem;color:rgba(200,160,140,0.6)}
+
+/* CONTACT */
+#ov-contact{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;opacity:0;transition:opacity .6s;pointer-events:none
+}
+#ov-contact.show{pointer-events:auto}
+.ct-pre{font-size:.6rem;letter-spacing:.32em;color:#c89060;text-transform:uppercase;margin-bottom:1.5rem}
+.ct-heading{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,8vw,6.5rem);font-weight:300;
+  color:#f0e8e0;line-height:.92;margin-bottom:3rem
+}
+.ct-heading em{font-style:italic;color:#c89060}
+.ct-links{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.ct-links a{
+  font-size:.68rem;letter-spacing:.18em;color:rgba(200,168,152,0.75);
+  text-decoration:none;text-transform:uppercase;
+  border-bottom:1px solid transparent;transition:color .3s,border-color .3s;
+  padding-bottom:2px
+}
+.ct-links a:hover{color:#c89060;border-color:#c89060}
+
+/* NAV DRAWER */
+#drawer{
+  position:fixed;top:0;right:-300px;width:280px;height:100vh;
+  background:rgba(8,2,4,0.94);z-index:500;
+  padding:4.5rem 2rem;transition:right .35s ease;
+  border-left:1px solid rgba(200,144,96,0.15)
+}
+#drawer.open{right:0}
+#drawer-close{
+  position:absolute;top:1.4rem;right:1.4rem;
+  width:28px;height:28px;cursor:pointer
+}
+#drawer-close::before,#drawer-close::after{
+  content:'';position:absolute;width:18px;height:1px;background:#c89060;
+  top:50%;left:50%;transform-origin:center
+}
+#drawer-close::before{transform:translate(-50%,-50%) rotate(45deg)}
+#drawer-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#drawer ul{list-style:none}
+#drawer li{margin-bottom:1.8rem}
+#drawer a{
+  font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;
+  color:rgba(232,220,210,0.6);text-decoration:none;letter-spacing:.04em;
+  transition:color .25s;cursor:pointer
+}
+#drawer a:hover{color:#c89060}
+
+/* Section dots */
+#dots{
+  position:fixed;left:1.5rem;top:50%;transform:translateY(-50%);
+  z-index:200;display:flex;flex-direction:column;gap:.7rem
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  border:1px solid rgba(200,144,96,0.35);cursor:pointer;
+  transition:all .3s;pointer-events:auto
+}
+.dot.on{background:#c89060;border-color:#c89060;transform:scale(1.4)}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- ══════════════════ INTRO SCREEN ══════════════════ -->
+<div id="intro">
+  <div class="intro-3d-wrap">
+    <canvas id="intro-canvas"></canvas>
+  </div>
+
+  <div class="intro-center">
+    <!-- Landmark silhouettes SVG -->
+    <svg class="start-landmarks" viewBox="0 0 260 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Eiffel Tower -->
+      <path d="M38 65 L41 48 L43 35 L44.5 18 L46 35 L48 48 L51 65Z" stroke="#999" stroke-width=".8" fill="none"/>
+      <line x1="40" y1="50" x2="49" y2="50" stroke="#999" stroke-width=".7"/>
+      <line x1="41.5" y1="42" x2="47.5" y2="42" stroke="#999" stroke-width=".6"/>
+      <path d="M36 65 L38 65 M51 65 L53 65" stroke="#999" stroke-width=".8"/>
+      <!-- Atomium -->
+      <circle cx="80" cy="28" r="5" stroke="#999" stroke-width=".7" fill="none"/>
+      <circle cx="72" cy="40" r="4" stroke="#999" stroke-width=".7" fill="none"/>
+      <circle cx="88" cy="40" r="4" stroke="#999" stroke-width=".7" fill="none"/>
+      <circle cx="80" cy="52" r="4" stroke="#999" stroke-width=".7" fill="none"/>
+      <line x1="80" y1="33" x2="76" y2="36" stroke="#999" stroke-width=".6"/>
+      <line x1="80" y1="33" x2="84" y2="36" stroke="#999" stroke-width=".6"/>
+      <line x1="76" y1="44" x2="80" y2="48" stroke="#999" stroke-width=".6"/>
+      <line x1="84" y1="44" x2="80" y2="48" stroke="#999" stroke-width=".6"/>
+      <line x1="80" y1="56" x2="80" y2="65" stroke="#999" stroke-width=".8"/>
+      <!-- Big Ben style -->
+      <rect x="110" y="30" width="12" height="35" stroke="#999" stroke-width=".7" fill="none"/>
+      <rect x="108" y="26" width="16" height="6" stroke="#999" stroke-width=".7" fill="none"/>
+      <path d="M110 26 L116 18 L122 26" stroke="#999" stroke-width=".7" fill="none"/>
+      <line x1="116" y1="18" x2="116" y2="14" stroke="#999" stroke-width=".8"/>
+      <!-- Arc de triomphe -->
+      <path d="M145 65 L145 42 Q152 30 159 42 L159 65" stroke="#999" stroke-width=".8" fill="none"/>
+      <path d="M148 65 L148 48 Q152 40 156 48 L156 65" stroke="#999" stroke-width=".6" fill="none"/>
+      <line x1="143" y1="65" x2="161" y2="65" stroke="#999" stroke-width=".8"/>
+      <!-- Pagoda -->
+      <path d="M185 65 L187 58 L183 55 L188 50 L184 46 L189 41 L190 36 L191 41 L196 46 L192 50 L197 55 L193 58 L195 65Z" stroke="#999" stroke-width=".7" fill="none"/>
+      <!-- Statue of Liberty style -->
+      <line x1="220" y1="65" x2="220" y2="20" stroke="#999" stroke-width=".8"/>
+      <path d="M215 45 Q220 35 225 45" stroke="#999" stroke-width=".7" fill="none"/>
+      <path d="M217 42 Q220 32 223 42" stroke="#999" stroke-width=".6" fill="none"/>
+      <path d="M218 28 Q220 20 222 28 Q221 25 220 22 Q219 25 218 28Z" stroke="#999" stroke-width=".6" fill="none"/>
+    </svg>
+
+    <button class="start-btn" id="startBtn">START</button>
+    <p class="start-hint">For the best experience<br>Turn your sound on / Switch to desktop</p>
+  </div>
+
+  <div class="intro-logos">
+    <span>W. Moto Developer</span>
+    <span class="logo-circle">FWD</span>
+    <div class="logo-circle" style="font-size:.5rem">★</div>
+    <div class="logo-circle" style="font-size:.5rem">◉</div>
+    <span>VID GRAFEEL</span>
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div id="main">
+  <canvas id="three-canvas"></canvas>
+
+  <nav id="nav">
+    <div class="nav-hamburger" id="menuBtn">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="nav-sound-label">Sound</div>
+  </nav>
+  <div id="prog-bar"></div>
+
+  <div id="drawer">
+    <div id="drawer-close"></div>
+    <ul>
+      <li><a data-s="0">Home</a></li>
+      <li><a data-s="1">About</a></li>
+      <li><a data-s="2">Skills</a></li>
+      <li><a data-s="3">Work</a></li>
+      <li><a data-s="4">Contact</a></li>
+    </ul>
+  </div>
+
+  <div id="dots">
+    <div class="dot on" data-s="0"></div>
+    <div class="dot" data-s="1"></div>
+    <div class="dot" data-s="2"></div>
+    <div class="dot" data-s="3"></div>
+    <div class="dot" data-s="4"></div>
+  </div>
+
+  <div id="hud">
+    <div id="ov-hero">
+      <div class="hero-name">Divya Palgudi</div>
+      <div class="hero-sub">Full Stack Developer</div>
+      <div class="scroll-cue">
+        <span>Scroll</span>
+        <div class="scroll-cue-line"></div>
+      </div>
+    </div>
+
+    <div id="ov-welcome">
+      <h2>Welcome<span class="to">to my</span><span class="my-world">World</span></h2>
+    </div>
+
+    <div id="ov-about">
+      <div class="ab-header">
+        <div class="ab-bar w1 filled"></div>
+        <div class="ab-bar w2 filled"></div>
+        <div class="ab-bar w3"></div>
+        <div class="ab-bar w4"></div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#f0e8e0;margin-left:.3rem">Hi!</div>
+      </div>
+      <div class="ab-text">
+        <p>I'm Divya Palgudi, a results-driven Full Stack Developer with 4+ years of experience designing and delivering scalable web applications — from database to UI.</p>
+        <p>I build end-to-end: React dashboards, Node.js APIs, PostgreSQL schemas, AWS cloud deployments, Docker pipelines. Real features, real production, real impact.</p>
+        <p>Through my work I've reduced support tickets by 30%, improved query response times by 40%, and cut frontend dev time by 25% with reusable component libraries.</p>
+        <p>Let's keep scrolling to discover the rest :)</p>
+      </div>
+    </div>
+
+    <div id="ov-entering">
+      <div class="entering-label">Entering</div>
+      <div class="entering-title">The Skill<br>Zone</div>
+    </div>
+
+    <div id="ov-skills">
+      <ul>
+        <li>React &amp; TypeScript</li>
+        <li>Node.js &amp; REST APIs</li>
+        <li>Database Design</li>
+        <li>Cloud &amp; AWS DevOps</li>
+        <li>CI/CD Pipelines</li>
+      </ul>
+    </div>
+
+    <div id="ov-work-title">
+      <div class="work-lbl">Experience</div>
+      <div class="work-title">My Work</div>
+    </div>
+    <div id="ov-work-cards">
+      <div class="wcard">
+        <div class="wcard-period">Sep 2025 – May 2026</div>
+        <div class="wcard-role">Full Stack Developer</div>
+        <div class="wcard-co">Park My Ride LLC · Texas, Remote</div>
+      </div>
+      <div class="wcard">
+        <div class="wcard-period">Nov 2023 – Jun 2024</div>
+        <div class="wcard-role">Software Engineer — Full Stack</div>
+        <div class="wcard-co">Gao Tek · New Delhi, India</div>
+      </div>
+      <div class="wcard">
+        <div class="wcard-period">Nov 2022 – Sep 2023</div>
+        <div class="wcard-role">Web Developer</div>
+        <div class="wcard-co">Neo Docto · Bangalore, India</div>
+      </div>
+    </div>
+
+    <div id="ov-contact">
+      <div class="ct-pre">Get in touch</div>
+      <div class="ct-heading">Let's<br><em>Connect</em></div>
+      <div class="ct-links">
+        <a href="mailto:palgudidivya31@gmail.com">palgudidivya31@gmail.com</a>
+        <a href="tel:9179609827">(917) 960-9827</a>
+        <a href="https://linkedin.com/in/divyapalgudi" target="_blank">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="scroller">
+    <div class="scroll-section"></div><!-- 0 hero -->
+    <div class="scroll-section"></div><!-- 1 welcome -->
+    <div class="scroll-section"></div><!-- 2 about -->
+    <div class="scroll-section"></div><!-- 3 entering skill zone -->
+    <div class="scroll-section"></div><!-- 4 skills list -->
+    <div class="scroll-section"></div><!-- 5 work -->
+    <div class="scroll-section"></div><!-- 6 contact -->
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── CURSOR ─────────────────────────────────────────────────────────────────
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+document.querySelectorAll('a,button,.dot').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='56px';ring.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// ── INTRO SPINNING 3D SCOOTER ──────────────────────────────────────────────
+(function initIntro(){
+  const cvs=document.getElementById('intro-canvas');
+  const W=window.innerWidth,H=window.innerHeight;
+  cvs.width=W;cvs.height=H;
+  const r=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});
+  r.setSize(W,H);r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  r.shadowMap.enabled=true;
+
+  const s=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(40,W/H,0.1,100);
+  cam.position.set(0,1.8,6);cam.lookAt(0,0.8,0);
+
+  s.add(new THREE.AmbientLight(0xffffff,0.7));
+  const dl=new THREE.DirectionalLight(0xffeedd,1.2);
+  dl.position.set(5,8,5);dl.castShadow=true;s.add(dl);
+
+  // City silhouette fog
+  s.fog=new THREE.Fog(0xe8e4de,8,20);
+
+  // Ground
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshLambertMaterial({color:0xe0dcd6}));
+  gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;s.add(gnd);
+
+  // Scooter group
+  function mkScooter(){
+    const g=new THREE.Group();
+    const scoMat=new THREE.MeshLambertMaterial({color:0xd4a838});
+    const darkMat=new THREE.MeshLambertMaterial({color:0x2a1a1a});
+    const chromeMat=new THREE.MeshLambertMaterial({color:0xccbbaa});
+
+    // Body
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.38,1.3),scoMat);body.position.y=.65;g.add(body);
+    // Front fairing
+    const fair=new THREE.Mesh(new THREE.BoxGeometry(.45,.5,.4),scoMat);fair.position.set(0,.72,.55);g.add(fair);
+    // Seat
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.38,.12,.55),new THREE.MeshLambertMaterial({color:0x332222}));seat.position.set(0,.88,-.15);g.add(seat);
+    // Wheels
+    [.58,-.62].forEach(wz=>{
+      const wh=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.12,20),darkMat);
+      wh.rotation.z=Math.PI/2;wh.position.set(0,.28,wz);wh.castShadow=true;g.add(wh);
+      // Tire rim
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.14,16),chromeMat);
+      rim.rotation.z=Math.PI/2;rim.position.set(0,.28,wz);g.add(rim);
+    });
+    // Handlebars
+    const hb=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.7,8),chromeMat);hb.rotation.z=Math.PI/2;hb.position.set(0,1.05,.52);g.add(hb);
+    // Exhaust
+    const ex=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.45,8),chromeMat);ex.rotation.z=Math.PI/2;ex.position.set(.35,.4,-.5);g.add(ex);
+    // Headlight
+    const hl=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),new THREE.MeshLambertMaterial({color:0xffeecc,emissive:0xffee88,emissiveIntensity:.4}));
+    hl.position.set(0,.82,.74);g.add(hl);
+    return g;
+  }
+
+  // Character on scooter
+  function mkRider(){
+    const g=new THREE.Group();
+    const bodyMat=new THREE.MeshLambertMaterial({color:0x2a2040});
+    const skinMat=new THREE.MeshLambertMaterial({color:0xc8906c});
+    const helmetMat=new THREE.MeshLambertMaterial({color:0xcc5533});
+
+    // Torso
+    const torso=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.3),bodyMat);torso.position.y=1.32;g.add(torso);
+    // Head
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),skinMat);head.position.y=1.72;g.add(head);
+    // Helmet
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),helmetMat);helmet.position.y=1.76;helmet.scale.y=.85;g.add(helmet);
+    // Backpack
+    const bp=new THREE.Mesh(new THREE.BoxGeometry(.28,.4,.16),new THREE.MeshLambertMaterial({color:0x334455}));bp.position.set(0,1.32,-.2);g.add(bp);
+    // Legs
+    const legMat=new THREE.MeshLambertMaterial({color:0x1a1530});
+    const lL=new THREE.Mesh(new THREE.BoxGeometry(.17,.45,.17),legMat);lL.position.set(-.15,.82,.08);lL.rotation.x=.4;g.add(lL);
+    const lR=new THREE.Mesh(new THREE.BoxGeometry(.17,.45,.17),legMat);lR.position.set(.15,.82,.08);lR.rotation.x=.4;g.add(lR);
+    // Arms forward
+    const aL=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.5),bodyMat);aL.position.set(-.24,1.3,.3);aL.rotation.x=-.3;g.add(aL);
+    const aR=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.5),bodyMat);aR.position.set(.24,1.3,.3);aR.rotation.x=-.3;g.add(aR);
+    return g;
+  }
+
+  const scooter=mkScooter();const rider=mkRider();
+  s.add(scooter);s.add(rider);
+
+  // City silhouette buildings in back
+  [[-.5,-8,3,8,2],[-.5,-12,5,12,3],[.5,-7,4,10,2],[.5,-10,3,6,2],
+   [-1,-14,4,15,3],[1,-13,5,14,3],[-1.5,-10,3,9,2]].forEach(([x,z,w,h,d])=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0xccC8c0,transparent:true,opacity:.4}));
+    b.position.set(x*8,h/2,z);s.add(b);
+  });
+
+  // Animated number "095" in background
+  // (done via CSS overlay on canvas - skip for perf, just fog will give the mist effect)
+
+  let t=0;
+  function loop(){
+    requestAnimationFrame(loop);
+    t+=0.012;
+    scooter.rotation.y=Math.sin(t*.3)*.04;
+    scooter.position.y=Math.sin(t*.8)*.012;
+    rider.rotation.y=scooter.rotation.y;
+    rider.position.y=scooter.position.y;
+    r.render(s,cam);
+  }
+  loop();
+})();
+
+// ── START BUTTON ───────────────────────────────────────────────────────────
+document.getElementById('startBtn').addEventListener('click',()=>{
+  const intro=document.getElementById('intro');
+  intro.classList.add('fade');
+  setTimeout(()=>{
+    intro.style.display='none';
+    document.getElementById('main').style.display='block';
+    initMain();
+  },900);
+});
+
+// ── MAIN 3D WORLD ─────────────────────────────────────────────────────────
+function initMain(){
+  const cvs=document.getElementById('three-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.1;
+
+  window.addEventListener('resize',()=>{
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xd4a090);
+  scene.fog=new THREE.FogExp2(0xd4a090,.018);
+
+  const camera=new THREE.PerspectiveCamera(58,window.innerWidth/window.innerHeight,.1,600);
+  camera.position.set(0,2.5,8);
+  camera.lookAt(0,1.5,0);
+
+  // ── LIGHTS ─────────────────────────────────────────────────────────────
+  scene.add(new THREE.AmbientLight(0xffaa88,.65));
+  const sun=new THREE.DirectionalLight(0xff9966,1.6);
+  sun.position.set(40,50,20);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-100;sun.shadow.camera.right=100;
+  sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
+  sun.shadow.camera.far=300;
+  scene.add(sun);
+  const fill=new THREE.DirectionalLight(0x9966cc,.35);
+  fill.position.set(-20,15,-20);scene.add(fill);
+
+  // ── MATERIALS ──────────────────────────────────────────────────────────
+  const M={
+    floor: new THREE.MeshLambertMaterial({color:0xd8a8a0}),
+    road:  new THREE.MeshLambertMaterial({color:0xb89090}),
+    build: new THREE.MeshLambertMaterial({color:0xc87868}),
+    build2:new THREE.MeshLambertMaterial({color:0xb06858}),
+    build3:new THREE.MeshLambertMaterial({color:0xa05848}),
+    wall:  new THREE.MeshLambertMaterial({color:0xcc8878}),
+    white: new THREE.MeshLambertMaterial({color:0xf0e4dc}),
+    cream: new THREE.MeshLambertMaterial({color:0xe8d8c8}),
+    dark:  new THREE.MeshLambertMaterial({color:0x2a1a1a}),
+    stone: new THREE.MeshLambertMaterial({color:0x9898a8}),
+    grey:  new THREE.MeshLambertMaterial({color:0x8888a0}),
+    blue:  new THREE.MeshLambertMaterial({color:0x7090b8}),
+    sky:   new THREE.MeshLambertMaterial({color:0x90b8d0,side:THREE.BackSide}),
+    pink:  new THREE.MeshLambertMaterial({color:0xd07890}),
+    gold:  new THREE.MeshLambertMaterial({color:0xc89060}),
+    glass: new THREE.MeshLambertMaterial({color:0xaabbcc,transparent:true,opacity:.5}),
+    tree:  new THREE.MeshLambertMaterial({color:0x5a7840}),
+    trunk: new THREE.MeshLambertMaterial({color:0x5a3818}),
+    water: new THREE.MeshLambertMaterial({color:0x6080a0,transparent:true,opacity:.7}),
+  };
+
+  // ── HELPERS ────────────────────────────────────────────────────────────
+  function B(w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.castShadow=true;m.receiveShadow=true;return m;}
+  function C(rt,rb,h,seg,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.castShadow=true;return m;}
+  function S(r,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat);m.castShadow=true;return m;}
+  function T(r,h,seg,mat){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg),mat);m.castShadow=true;return m;}
+  function add(obj,x,y,z,ry){obj.position.set(x,y,z);if(ry)obj.rotation.y=ry;scene.add(obj);return obj;}
+
+  function tree(x,z,h=3.5,r=1.4){
+    const tr=C(.2,.25,h,6,M.trunk);add(tr,x,h/2,z);
+    const cn=S(r,M.tree);add(cn,x,h+r*.7,z);
+  }
+
+  function building(x,z,w,h,d,mat=M.build){
+    const b=B(w,h,d,mat);add(b,x,h/2,z);
+    // Windows
+    const wm=new THREE.MeshLambertMaterial({color:0xffddaa,transparent:true,opacity:.55});
+    for(let wy=1.5;wy<h-1;wy+=2.2){
+      for(let wx=-.9;wx<w/2-.4;wx+=1.5){
+        if(Math.abs(wx)>w/2-.6)continue;
+        const win=B(.55,.75,.1,wm);win.position.set(x+wx*((w/2)>3?1:.8),wy,z+d/2+.02);scene.add(win);
+      }
+    }
+    return b;
+  }
+
+  // ── GROUND + ROAD ──────────────────────────────────────────────────────
+  const gnd=B(300,0.1,600,M.floor);gnd.position.set(0,-.05,0);scene.add(gnd);
+  // Road strip
+  const rd=B(9,.05,600,M.road);rd.position.set(0,.02,0);scene.add(rd);
+  // Dashed center line
+  for(let z=-280;z<50;z+=9){
+    const mk=B(.25,.01,4,new THREE.MeshLambertMaterial({color:0xcc9988,transparent:true,opacity:.45}));
+    mk.position.set(0,.08,z);scene.add(mk);
+  }
+
+  // ── SECTION 0: PARIS PLAZA — Eiffel Tower, fountain, bridge ────────────
+  // Eiffel Tower (detailed)
+  function eiffelTower(x,z,sc=1){
+    const g=new THREE.Group();
+    const mat=new THREE.MeshLambertMaterial({color:0x807090});
+    // 4 legs splayed outward
+    const legPositions=[[-1,-1],[1,-1],[-1,1],[1,1]];
+    legPositions.forEach(([lx,lz])=>{
+      const leg=B(.3*sc,3*sc,.3*sc,mat);
+      leg.position.set(lx*.9*sc,1.5*sc,lz*.9*sc);
+      leg.rotation.z=lx*.18;leg.rotation.x=lz*.18;
+      g.add(leg);
+    });
+    // Platform at top of legs
+    const p1=B(2.2*sc,.3*sc,2.2*sc,mat);p1.position.y=3.2*sc;g.add(p1);
+    // Second section
+    const s2=B(1.4*sc,2.5*sc,1.4*sc,mat);s2.position.y=5.2*sc;g.add(s2);
+    const p2=B(1*sc,.25*sc,1*sc,mat);p2.position.y=6.6*sc;g.add(p2);
+    // Third section
+    const s3=B(.7*sc,2*sc,.7*sc,mat);s3.position.y=8*sc;g.add(s3);
+    // Spire
+    const sp=C(0,.12*sc,3*sc,8,mat);sp.position.y=10.5*sc;g.add(sp);
+    // Horizontal braces
+    [1.5,4.5].forEach(y=>{
+      const br=B(2.8*sc,.1*sc,.1*sc,mat);br.position.y=y*sc;g.add(br);
+      const br2=B(.1*sc,.1*sc,2.8*sc,mat);br2.position.y=y*sc;g.add(br2);
+    });
+    g.position.set(x,0,z);scene.add(g);return g;
+  }
+  eiffelTower(28,0,1.6);
+  eiffelTower(-32,-10,.7);
+
+  // Ferris Wheel
+  const fwGroup=new THREE.Group();
+  const fwMat=new THREE.MeshLambertMaterial({color:0x8888a0});
+  const fw=new THREE.Mesh(new THREE.TorusGeometry(5,.2,8,28),fwMat);
+  fw.rotation.y=Math.PI/2;fwGroup.add(fw);
+  for(let i=0;i<10;i++){
+    const sp=B(.08,10,.08,fwMat);sp.rotation.z=i*Math.PI/5;fwGroup.add(sp);
+  }
+  const fwPost=B(.3,7,.3,M.stone);fwPost.position.y=-5;fwGroup.add(fwPost);
+  fwGroup.position.set(38,7,-30);scene.add(fwGroup);
+
+  // River / water basin
+  const river=B(35,.05,25,M.water);add(river,0,.06,-18);
+
+  // Stone bridge over river
+  function bridge(z){
+    const g=new THREE.Group();
+    // Deck
+    const deck=B(22,.6,4.5,M.white);deck.position.y=3.2;g.add(deck);
+    // Arch pillars (5 pillars)
+    for(let i=-8;i<=8;i+=4){
+      const p=B(.8,3.5,4.2,M.cream);p.position.set(i,1.75,0);p.castShadow=true;g.add(p);
+    }
+    // Arch openings (represented as darker recesses)
+    for(let i=-6;i<=6;i+=4){
+      const arch=new THREE.Mesh(new THREE.TorusGeometry(1.2,.18,6,10,Math.PI),M.cream);
+      arch.rotation.z=Math.PI;arch.position.set(i,2.6,.1);arch.castShadow=true;g.add(arch);
+    }
+    // Railing
+    [-2.1,2.1].forEach(rz=>{
+      const rail=B(22,.15,.12,M.white);rail.position.set(0,3.7,rz);g.add(rail);
+      // Posts
+      for(let i=-10;i<=10;i+=2){
+        const post=B(.1,.5,.1,M.white);post.position.set(i,3.5,rz);g.add(post);
+      }
+    });
+    // Trees on bridge
+    [-8,-4,0,4,8].forEach(bx=>{
+      const tr=C(.1,.1,1.8,5,M.trunk);tr.position.set(bx,3.7,2.2);g.add(tr);
+      const cn=S(.55,M.tree);cn.position.set(bx,5.2,2.2);g.add(cn);
+      const tr2=C(.1,.1,1.8,5,M.trunk);tr2.position.set(bx,3.7,-2.2);g.add(tr2);
+      const cn2=S(.55,M.tree);cn2.position.set(bx,5.2,-2.2);g.add(cn2);
+      // Benches
+      const bench=B(1,.15,.4,M.cream);bench.position.set(bx,3.65,1.6);g.add(bench);
+    });
+    // Lamp posts
+    [-10,10].forEach(lx=>{
+      const post=C(.07,.07,3,6,M.gold);post.position.set(lx,5.1,1.8);g.add(post);
+      const head=S(.22,new THREE.MeshLambertMaterial({color:0xffee99,emissive:0xffdd66,emissiveIntensity:.5}));
+      head.position.set(lx,6.7,1.8);g.add(head);
+    });
+    g.position.z=z;scene.add(g);return g;
+  }
+  bridge(-25);
+
+  // Plaza stones
+  const plazaMat=new THREE.MeshLambertMaterial({color:0xc8b8b0});
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,32),plazaMat);
+  plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.08,-8);scene.add(plaza);
+  // Fountain
+  const fBase=C(2.5,3,.5,16,M.white);add(fBase,0,.3,-8);
+  const fBowl=new THREE.Mesh(new THREE.TorusGeometry(2.2,.4,6,16),M.white);fBowl.rotation.x=Math.PI/2;fBowl.position.set(0,.5,-8);fBowl.castShadow=true;scene.add(fBowl);
+  const fPillar=C(.15,.15,1.5,8,M.white);add(fPillar,0,1.2,-8);
+  const fTop=S(.4,new THREE.MeshLambertMaterial({color:0xddd8d0}));add(fTop,0,2.2,-8);
+
+  // BUILDINGS — Paris-style Haussmann
+  function parisBuilding(x,z,w,h,d){
+    const b=building(x,z,w,h,d,M.cream);
+    // Mansard roof
+    const roof=B(w+.4,.8,d+.4,M.grey);roof.position.set(x,h+.4,z);scene.add(roof);
+    const roofTop=B(w-.4,.5,d-.4,M.grey);roofTop.position.set(x,h+.9,z);scene.add(roofTop);
+    // Cornice
+    const cor=B(w+.5,.2,d+.5,M.cream);cor.position.set(x,h+.1,z);scene.add(cor);
+  }
+  parisBuilding(-18,5,7,14,5.5);parisBuilding(-26,3,9,18,6);parisBuilding(-34,1,6,10,5);
+  parisBuilding(18,5,6,16,5.5);parisBuilding(26,3,8,12,6);parisBuilding(32,0,5,20,5);
+  parisBuilding(-20,-40,8,14,6);parisBuilding(20,-40,7,16,6);
+  parisBuilding(-15,-55,7,18,5);parisBuilding(18,-50,6,14,6);
+
+  // Street trees
+  [-8,-4,4,8].forEach(tx=>{tree(tx,5,3,1.2);tree(tx,-45,3.5,1.3);});
+  [-6,6].forEach(tx=>{
+    for(let z=-10;z>=-90;z-=14)tree(tx,z,3+Math.random()*.8,1.1+Math.random()*.3);
+  });
+
+  // ── SECTION 2: EIFFEL UNDERPASS — camera goes under arch ───────────────
+  // Add more city depth buildings
+  for(let z=-60;z>=-160;z-=22){
+    [-24,-30,22,28].forEach(xi=>{
+      const h=10+Math.random()*12,w=5+Math.random()*4;
+      building(xi,z,w,h,5.5,Math.random()>.5?M.build:M.build2);
+    });
+  }
+
+  // ── SECTION 3: SKILL CORRIDOR ──────────────────────────────────────────
+  // Narrowing corridor walls (pinkish-red, like image 6)
+  const corrZ=-140;
+  const corrLen=80;
+  const corrW=10;
+  const corrH=14;
+  const corrMat=new THREE.MeshLambertMaterial({color:0xc07060});
+
+  // Left wall
+  const wL=B(.6,corrH,corrLen,corrMat);add(wL,-corrW/2,corrH/2,corrZ-corrLen/2+10);
+  // Right wall
+  const wR=B(.6,corrH,corrLen,corrMat);add(wR,corrW/2,corrH/2,corrZ-corrLen/2+10);
+  // Ceiling
+  const ceil=B(corrW+1.2,.6,corrLen,corrMat);add(ceil,0,corrH+.1,corrZ-corrLen/2+10);
+  // Floor
+  const corrFloor=B(corrW,.05,corrLen,new THREE.MeshLambertMaterial({color:0xb86858}));
+  add(corrFloor,0,.04,corrZ-corrLen/2+10);
+
+  // "THE SKILL ZONE" gateway billboard
+  const billboard=B(9,10,.3,new THREE.MeshLambertMaterial({color:0xddcccc}));
+  add(billboard,0,5,corrZ);
+  // Cutout (hole in billboard — simulate with dark rect)
+  const hole=B(6.5,7.5,.32,new THREE.MeshLambertMaterial({color:0x3a2020}));
+  add(hole,0,5.2,corrZ);
+  // "WORK" text block behind billboard
+  const workSign=B(5,4,.2,new THREE.MeshLambertMaterial({color:0xeeeeee}));
+  add(workSign,0,5,-corrZ*.6);
+
+  // Corridor side details — windows/openings
+  [-2,2,-6,6].forEach(wi=>{
+    const wd=B(.62,3,2,new THREE.MeshLambertMaterial({color:0x8a4840}));
+    wd.position.set(-corrW/2-.01,5,corrZ-20+wi*8);scene.add(wd);
+    const wd2=B(.62,3,2,new THREE.MeshLambertMaterial({color:0x8a4840}));
+    wd2.position.set(corrW/2+.01,5,corrZ-20+wi*8);scene.add(wd2);
+  });
+
+  // ── SECTION 4: SKILLS STREET ──────────────────────────────────────────
+  // Open street after corridor, autumnal trees, buildings
+  const skillsZ=-240;
+  building(-22,skillsZ,8,14,6,M.build2);
+  building(22,skillsZ,8,14,6,M.build3);
+  building(-28,skillsZ-20,6,20,5,M.build);
+  building(26,skillsZ-20,7,18,5,M.build2);
+  // Low-poly style autumn trees left side
+  for(let z=skillsZ+10;z>=skillsZ-60;z-=12){
+    const h=5+Math.random()*2;
+    const tr=C(.25,.3,h,5,M.trunk);add(tr,-9,h/2,z);
+    const cone1=T(2,4,5,new THREE.MeshLambertMaterial({color:0x8b4513}));cone1.position.set(-9,h+1.5,z);scene.add(cone1);
+    const cone2=T(1.6,3.5,5,new THREE.MeshLambertMaterial({color:0xcc6622}));cone2.position.set(-9,h+4,z);scene.add(cone2);
+  }
+
+  // ── SECTION 5: WORK ZONE ──────────────────────────────────────────────
+  const workZ=-310;
+  building(-20,workZ,9,16,7,M.build3);
+  building(20,workZ,9,16,7,M.build3);
+  building(-26,workZ-15,7,22,6,M.build2);
+  building(26,workZ-15,7,20,6,M.build3);
+  // Large work building facade
+  const wb=B(18,18,6,new THREE.MeshLambertMaterial({color:0xa05040}));add(wb,0,9,workZ-10);
+
+  // ── SECTION 6: CONTACT — Blue sky city ────────────────────────────────
+  const ctZ=-380;
+  // Sky dome
+  const skyDome=new THREE.Mesh(new THREE.SphereGeometry(250,16,8),M.sky);
+  skyDome.position.z=ctZ;scene.add(skyDome);
+  // Clouds
+  function cloud(x,y,z){
+    const g=new THREE.Group();
+    const cm=new THREE.MeshLambertMaterial({color:0xf0f4f8});
+    [0,1.4,-1.2,.8,-.7].forEach((cx,i)=>{
+      const s2=S(.7+Math.random()*.4,cm);s2.position.set(cx,Math.random()*.25,0);g.add(s2);
+    });
+    g.position.set(x,y,z);scene.add(g);
+  }
+  for(let i=0;i<16;i++)cloud((Math.random()-.5)*80,14+Math.random()*8,ctZ-30-Math.random()*50);
+  // Gothic buildings
+  function gothic(x,z,h){
+    const g=new THREE.Group();
+    const mat=new THREE.MeshLambertMaterial({color:0x6878a0});
+    const main=B(5,h,4.5,mat);main.position.y=h/2;g.add(main);
+    const t1=T(2.5,5,4,mat);t1.position.y=h+2.5;g.add(t1);
+    [-1.5,1.5].forEach(tx=>{
+      const tow=B(2,h*.8,2,mat);tow.position.set(tx,h*.4,0);g.add(tow);
+      const tt=T(1.5,4,4,mat);tt.position.set(tx,h*.8+2,0);g.add(tt);
+    });
+    // Windows
+    for(let wy=2;wy<h-2;wy+=3){
+      const win=B(1,1.8,.2,new THREE.MeshLambertMaterial({color:0x4466cc,transparent:true,opacity:.7}));
+      win.position.set(0,wy,2.35);g.add(win);
+    }
+    g.position.set(x,0,z);scene.add(g);
+  }
+  [-24,-17,-11,11,17,24].forEach((xi,i)=>gothic(xi,ctZ,12+i%3*5));
+
+  // 3D "IN TOUCH" pixel letters (simplified)
+  function pixelBlock(x,y,z){
+    const b=B(.7,.7,.7,M.pink);b.position.set(x,y,z);scene.add(b);return b;
+  }
+  // "IN TOUCH" across the contact section
+  const ltrs={
+    I:[[0,0],[0,1],[0,2],[0,3],[0,4]],
+    N:[[0,0],[0,1],[0,2],[0,3],[0,4],[1,1],[2,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4]],
+    T:[[0,4],[1,4],[2,4],[2,3],[2,2],[2,1],[2,0],[3,4],[4,4]],
+    O:[[0,1],[0,2],[0,3],[1,0],[1,4],[2,0],[2,4],[3,0],[3,4],[4,1],[4,2],[4,3]],
+    U:[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4]],
+    C:[[0,1],[0,2],[0,3],[1,4],[1,0],[2,4],[2,0],[3,4],[3,0],[4,3],[4,2],[4,1]],
+    H:[[0,0],[0,1],[0,2],[0,3],[0,4],[2,2],[4,0],[4,1],[4,2],[4,3],[4,4]],
+  };
+  const word=['I','N',' ','T','O','U','C','H'];
+  let lx=-15;
+  word.forEach(ch=>{
+    if(ch===' '){lx+=3;return;}
+    const pts=ltrs[ch]||[];
+    pts.forEach(([px,py])=>pixelBlock(lx+px*.82,py*.82+2.5,ctZ+5));
+    lx+=4.5;
+  });
+
+  // ── SCOOTER & RIDER ────────────────────────────────────────────────────
+  function mkScooter(){
+    const g=new THREE.Group();
+    const sc=new THREE.MeshLambertMaterial({color:0xd4a838});
+    const dk=new THREE.MeshLambertMaterial({color:0x2a1a1a});
+    const ch=new THREE.MeshLambertMaterial({color:0xccbbaa});
+    // Body
+    const body=B(.55,.38,1.3,sc);body.position.y=.65;g.add(body);
+    const fair=B(.45,.52,.42,sc);fair.position.set(0,.73,.55);g.add(fair);
+    const seat=B(.38,.12,.55,new THREE.MeshLambertMaterial({color:0x332222}));seat.position.set(0,.89,-.14);g.add(seat);
+    // Wheels
+    [.6,-.64].forEach(wz=>{
+      const w=C(.28,.28,.14,20,dk);w.rotation.z=Math.PI/2;w.position.set(0,.28,wz);g.add(w);
+      const rim=C(.18,.18,.16,16,ch);rim.rotation.z=Math.PI/2;rim.position.set(0,.28,wz);g.add(rim);
+    });
+    const hb=C(.03,.03,.72,8,ch);hb.rotation.z=Math.PI/2;hb.position.set(0,1.06,.52);g.add(hb);
+    const ex=C(.035,.035,.44,8,ch);ex.rotation.z=Math.PI/2;ex.position.set(.3,.4,-.52);g.add(ex);
+    const hl=S(.1,new THREE.MeshLambertMaterial({color:0xffeecc,emissive:0xffee88,emissiveIntensity:.4}));hl.position.set(0,.82,.75);g.add(hl);
+    return g;
+  }
+
+  function mkRider(){
+    const g=new THREE.Group();
+    const bm=new THREE.MeshLambertMaterial({color:0x1e1830});
+    const sm=new THREE.MeshLambertMaterial({color:0xc8906c});
+    const hm=new THREE.MeshLambertMaterial({color:0xcc4422});
+
+    const torso=B(.44,.56,.3,bm);torso.position.y=1.32;g.add(torso);
+    const head=S(.2,sm);head.position.y=1.73;g.add(head);
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),hm);helmet.position.y=1.77;helmet.scale.y=.84;helmet.castShadow=true;g.add(helmet);
+    const bp=B(.3,.42,.17,new THREE.MeshLambertMaterial({color:0x334466}));bp.position.set(0,1.32,-.21);g.add(bp);
+    const lm=new THREE.MeshLambertMaterial({color:0x181428});
+    [-.16,.16].forEach(lx=>{
+      const leg=B(.17,.46,.17,lm);leg.position.set(lx,.82,.1);leg.rotation.x=.38;g.add(leg);
+      const arm=B(.12,.12,.5,bm);arm.position.set(lx*1.55,1.3,.3);arm.rotation.x=-.28;g.add(arm);
+    });
+    return g;
+  }
+
+  const scooter=mkScooter();const rider=mkRider();
+  scene.add(scooter);scene.add(rider);
+
+  // ── CAMERA KEYFRAMES ──────────────────────────────────────────────────
+  // Each: {camPos[3], lookAt[3], bg:hex, fogDensity, charZ}
+  const KF=[
+    {cp:[0,2.8,10],   la:[0,1.5,0],    bg:0xd4a090,fd:.016, cz:6},   // 0 hero
+    {cp:[0,3.2,-15],  la:[0,2,-30],    bg:0xc89878,fd:.015, cz:-18},  // 1 welcome
+    {cp:[-2,3,-45],   la:[1,2,-60],    bg:0xc08870,fd:.016, cz:-50},  // 2 about
+    {cp:[0,3,-100],   la:[0,2,-115],   bg:0xb07860,fd:.018, cz:-105}, // 3 entering
+    {cp:[0,3.5,-155], la:[0,2,-170],   bg:0xa87060,fd:.02,  cz:-158}, // 4 skills
+    {cp:[0,3,-230],   la:[0,2,-245],   bg:0x986050,fd:.022, cz:-234}, // 5 work
+    {cp:[0,4,-360],   la:[0,2,-375],   bg:0x8899bb,fd:.01,  cz:-365}, // 6 contact
+  ];
+
+  let tCP=new THREE.Vector3(0,2.8,10);
+  let tLA=new THREE.Vector3(0,1.5,0);
+  let cCP=new THREE.Vector3(0,2.8,10);
+  let cLA=new THREE.Vector3(0,1.5,0);
+  let targetBg=new THREE.Color(0xd4a090);
+  let currentBg=new THREE.Color(0xd4a090);
+
+  // ── OVERLAY CONTROL ───────────────────────────────────────────────────
+  const OVS={
+    hero:    document.getElementById('ov-hero'),
+    welcome: document.getElementById('ov-welcome'),
+    about:   document.getElementById('ov-about'),
+    entering:document.getElementById('ov-entering'),
+    skills:  document.getElementById('ov-skills'),
+    workT:   document.getElementById('ov-work-title'),
+    workC:   document.getElementById('ov-work-cards'),
+    contact: document.getElementById('ov-contact'),
+  };
+  function show(...keys){
+    Object.keys(OVS).forEach(k=>{
+      const v=keys.includes(k);
+      OVS[k].style.opacity=v?'1':'0';
+      OVS[k].style.pointerEvents=v?'auto':'none';
+      if(k==='contact')OVS[k].classList.toggle('show',v);
+    });
+  }
+  show('hero');
+
+  // ── SCROLL ────────────────────────────────────────────────────────────
+  let curSection=0;
+  function onScroll(){
+    const maxS=document.body.scrollHeight-window.innerHeight;
+    const prog=Math.min(window.scrollY/maxS,1);
+    const rawSec=prog*(KF.length-1);
+    const si=Math.floor(rawSec);
+    const t=rawSec-si;
+    const k0=KF[Math.min(si,KF.length-1)];
+    const k1=KF[Math.min(si+1,KF.length-1)];
+
+    // Camera targets
+    tCP.set(
+      k0.cp[0]+(k1.cp[0]-k0.cp[0])*t,
+      k0.cp[1]+(k1.cp[1]-k0.cp[1])*t,
+      k0.cp[2]+(k1.cp[2]-k0.cp[2])*t
+    );
+    tLA.set(
+      k0.la[0]+(k1.la[0]-k0.la[0])*t,
+      k0.la[1]+(k1.la[1]-k0.la[1])*t,
+      k0.la[2]+(k1.la[2]-k0.la[2])*t
+    );
+
+    // Bg color
+    const r0=(k0.bg>>16&255),g0=(k0.bg>>8&255),b0=(k0.bg&255);
+    const r1=(k1.bg>>16&255),g1=(k1.bg>>8&255),b1=(k1.bg&255);
+    targetBg.setRGB((r0+(r1-r0)*t)/255,(g0+(g1-g0)*t)/255,(b0+(b1-b0)*t)/255);
+
+    // Character position
+    const cz=k0.cz+(k1.cz-k0.cz)*t;
+    scooter.position.set(0,0,cz);rider.position.set(0,0,cz);
+    // Face direction
+    scooter.rotation.y=Math.PI;rider.rotation.y=Math.PI;
+
+    // Section index
+    const ns=Math.min(Math.round(rawSec),KF.length-1);
+    if(ns!==curSection){
+      curSection=ns;
+      updateSection(ns);
+    }
+
+    // Progress bar
+    document.getElementById('prog-bar').style.height=(prog*100)+'%';
+  }
+
+  function updateSection(s){
+    document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',+d.dataset.s===Math.min(s,4)));
+    if(s===0)show('hero');
+    else if(s===1)show('welcome');
+    else if(s===2)show('about');
+    else if(s===3)show('entering');
+    else if(s===4)show('skills');
+    else if(s===5)show('workT','workC');
+    else show('contact');
+  }
+
+  window.addEventListener('scroll',onScroll);
+  onScroll();
+
+  // ── NAV ───────────────────────────────────────────────────────────────
+  document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('drawer').classList.toggle('open'));
+  document.getElementById('drawer-close').addEventListener('click',()=>document.getElementById('drawer').classList.remove('open'));
+  document.querySelectorAll('[data-s]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const s=+el.dataset.s;
+      const maxS=document.body.scrollHeight-window.innerHeight;
+      window.scrollTo({top:(s/(KF.length-1))*maxS,behavior:'smooth'});
+      document.getElementById('drawer').classList.remove('open');
+    });
+  });
+
+  // ── RENDER LOOP ───────────────────────────────────────────────────────
+  const lf=.07;
+  let t2=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t2+=.015;
+
+    // Smooth camera
+    cCP.lerp(tCP,lf);
+    cLA.lerp(tLA,lf);
+    currentBg.lerp(targetBg,.05);
+    scene.background.copy(currentBg);
+    scene.fog.color.copy(currentBg);
+
+    camera.position.copy(cCP);
+    camera.lookAt(cLA);
+
+    // Scooter idle bob
+    scooter.position.y=Math.sin(t2*.9)*.04;
+    rider.position.y=scooter.position.y;
+
+    // Ferris wheel
+    fwGroup.rotation.z+=.004;
+
+    renderer.render(scene,camera);
+  }
+  animate();
+}
+</script>
+</body>
+</html>
